@@ -6,8 +6,9 @@ $pass = 'Abc123!';
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $stmt = $pdo->query("SELECT * FROM karaoke_participants ORDER BY created_at DESC");
-    $participants = $stmt->fetchAll(PDO::PDOConnection::FETCH_ASSOC) ?: $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $participants = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
     die("エラー: " . $e->getMessage());
 }
@@ -27,14 +28,20 @@ try {
             <th>曲名</th>
             <th>申込日時</th>
         </tr>
-        <?php foreach ($participants as $p): ?>
-        <tr>
-            <td><?php echo htmlspecialchars($p['id']); ?></td>
-            <td><?php echo htmlspecialchars($p['name']); ?></td>
-            <td><?php echo htmlspecialchars($p['song']); ?></td>
-            <td><?php echo htmlspecialchars($p['created_at']); ?></td>
-        </tr>
-        <?php endforeach; ?>
+        <?php if (!empty($participants)): ?>
+            <?php foreach ($participants as $p): ?>
+            <tr>
+                <td><?php echo htmlspecialchars($p['id']); ?></td>
+                <td><?php echo htmlspecialchars($p['name']); ?></td>
+                <td><?php echo htmlspecialchars($p['song']); ?></td>
+                <td><?php echo htmlspecialchars($p['created_at']); ?></td>
+            </tr>
+            <?php endforeach; ?>
+        <?php else: ?>
+            <tr>
+                <td colspan="4">まだ参加申し込みがありません。</td>
+            </tr>
+        <?php endif; ?>
     </table>
     <br>
     <a href="index.php">◀ 申し込み画面に戻る</a>
